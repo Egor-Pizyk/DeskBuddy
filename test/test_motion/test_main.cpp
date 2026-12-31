@@ -7,9 +7,9 @@
 void setUp() {}
 void tearDown() {}
 
-// --- Ориентация ---
+// --- Orientation ---
 
-// Датчик повёрнут: верх экрана на его -X, наружу смотрит +Y.
+// The sensor is rotated: the top of the screen is on its -X, +Y faces outwards.
 static const Vec3 UP = {-1, 0, 0};
 static const Vec3 OUT = {0, 1, 0};
 static const Vec3 RIGHT = cross(UP, OUT);
@@ -23,7 +23,7 @@ static Calibration testCalibration() {
 static Pose poseFor(Vec3 sensor) { return classifyPose(toScreenAxes(testCalibration(), sensor)); }
 
 void test_right_turn_increases_mode() {
-  // Каждый поворот куба вправо поднимает следующую сторону: верх, левую, низ, правую.
+  // Each turn of the cube to the right raises the next side: top, left, bottom, right.
   TEST_ASSERT_EQUAL(FACE_1, poseFor(UP));
   TEST_ASSERT_EQUAL(FACE_2, poseFor(RIGHT * -1));
   TEST_ASSERT_EQUAL(FACE_3, poseFor(UP * -1));
@@ -43,14 +43,14 @@ void test_image_rotation_compensates_turn() {
 }
 
 void test_image_axes_follow_face() {
-  // На любой грани «вверх» в осях картинки остаётся вверху.
+  // On any face "up" stays at the top in image axes.
   const Vec3 ups[] = {{0, 1, 0}, {-1, 0, 0}, {0, -1, 0}, {1, 0, 0}};
   for (int i = 0; i < 4; i++) {
     Vec3 up = toImageAxes((Pose)(FACE_1 + i), ups[i]);
     TEST_ASSERT_FLOAT_WITHIN(0.001f, 0, up.x);
     TEST_ASSERT_FLOAT_WITHIN(0.001f, 1, up.y);
   }
-  // Куб на грани 2 чуть довернули вправо: «вверх» уходит влево, как и на грани 1.
+  // The cube on face 2 is turned slightly right: "up" moves left, as on face 1.
   TEST_ASSERT_TRUE(toImageAxes(FACE_1, {-0.3f, 0.95f, 0}).x < 0);
   TEST_ASSERT_TRUE(toImageAxes(FACE_2, {-0.95f, -0.3f, 0}).x < 0);
 }
@@ -72,9 +72,9 @@ void test_calibration_fixes_small_tilt() {
 
 void test_bad_calibration_is_rejected() {
   Calibration c;
-  TEST_ASSERT_FALSE(makeCalibration({1, 0, 0}, {1, 0, 0}, c));    // куб не повернули
+  TEST_ASSERT_FALSE(makeCalibration({1, 0, 0}, {1, 0, 0}, c));    // the cube was not turned
   TEST_ASSERT_FALSE(makeCalibration({1, 0, 0}, {-1, 0, 0}, c));
-  TEST_ASSERT_FALSE(makeCalibration({0, 0, 0}, {0, 0, 1}, c));    // датчик молчит
+  TEST_ASSERT_FALSE(makeCalibration({0, 0, 0}, {0, 0, 1}, c));    // the sensor is silent
 }
 
 void test_pose_needs_hold_time() {
@@ -104,7 +104,7 @@ void test_hold_survives_millis_overflow() {
   TEST_ASSERT_TRUE(f.update(FACE_3, 0xFFFFFF00u + POSE_HOLD_MS));
 }
 
-// --- Жесты. Измерение каждые 5 мс, как на плате ---
+// --- Gestures. A sample every 5 ms, as on the board ---
 
 struct Player {
   GestureDetector detector;
@@ -118,7 +118,7 @@ struct Player {
   void quiet(int ms) {
     for (int t = 0; t < ms; t += 5) step({0.004f * (t % 2 ? 1 : -1), 0, 0});
   }
-  // Затухающий звон корпуса после удара.
+  // Decaying ringing of the case after a hit.
   void hit(float g) {
     for (int i = 0; i < 10; i++) {
       step({g, 0, 0});
@@ -169,7 +169,7 @@ void test_lift_and_put_down_is_not_knock() {
   Player p;
   p.quiet(1000);
   p.wave(0.2f, 700, 1500);
-  p.hit(1.5f);  // поставили на стол
+  p.hit(1.5f);  // put on the table
   p.quiet(1000);
   p.expect(0, 1, 0);
 }

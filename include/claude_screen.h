@@ -1,4 +1,4 @@
-// Светофор Claude Code. Когда сессий нет, это просто лампа.
+// Claude Code traffic light. With no sessions it is just a lamp.
 #pragma once
 #include "claude_status.h"
 #include "display.h"

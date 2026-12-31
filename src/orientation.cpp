@@ -13,7 +13,7 @@ bool makeCalibration(Vec3 upSample, Vec3 outSample, Calibration &result) {
   Vec3 up = upSample * (1 / length(upSample));
   float overlap = dot(up, out);
   if (fabsf(overlap) > CALIB_MAX_DOT) return false;
-  up = up - out * overlap;  // убираем небольшой наклон куба при замере
+  up = up - out * overlap;  // remove a small tilt of the cube during the measurement
   result.up = up * (1 / length(up));
   result.out = out;
   return true;
@@ -28,7 +28,7 @@ Pose classifyPose(Vec3 s) {
   if (!looksLikeGravity(s)) return POSE_NONE;
   if (s.z > POSE_AXIS_G) return SCREEN_UP;
   if (s.z < -POSE_AXIS_G) return SCREEN_DOWN;
-  // Куб повернули вправо на 90°: вверх теперь смотрит бывшая левая сторона экрана.
+  // The cube was turned right by 90°: the former left side of the screen now faces up.
   if (s.y > POSE_AXIS_G) return FACE_1;
   if (s.x < -POSE_AXIS_G) return FACE_2;
   if (s.y < -POSE_AXIS_G) return FACE_3;
@@ -37,7 +37,7 @@ Pose classifyPose(Vec3 s) {
 }
 
 int rotationForFace(Pose face) {
-  // setRotation() крутит картинку вправо, а нам нужно компенсировать поворот куба влево.
+  // setRotation() turns the picture right, while we need to compensate for the cube turning left.
   return (4 - (face - FACE_1)) % 4;
 }
 

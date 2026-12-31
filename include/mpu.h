@@ -1,12 +1,12 @@
-// Минимальный драйвер MPU-6050: только акселерометр и вывод INT.
+// Minimal MPU-6050 driver: accelerometer and INT pin only.
 #pragma once
 #include <stdint.h>
 
 #include "vec3.h"
 
 void mpuBeginBus();
-int mpuWhoAmI();   // значение регистра или -1, если датчик не отвечает
-bool mpuSetup();   // ±4 g, 200 измерений в секунду, импульс INT на каждое
-bool mpuConfigured();  // false, если датчик сбросился, например при скачке питания
-void mpuWatchForMotion();  // режим для сна: INT высокий при движении
-bool mpuRead(Vec3 &out);  // в g, в осях датчика
+int mpuWhoAmI();   // register value, or -1 if the sensor does not respond
+bool mpuSetup();   // ±4 g, 200 samples per second, an INT pulse for each
+bool mpuConfigured();  // false if the sensor was reset, for example by a power glitch
+void mpuWatchForMotion();  // sleep mode: INT goes high on motion
+bool mpuRead(Vec3 &out);  // in g, in sensor axes

@@ -79,7 +79,7 @@ static void drawWeather(Canvas &canvas, const DayData &data) {
   canvas.setTextSize(1);
   canvas.setTextColor(COLOR_FACE);
   canvas.drawString(s, CENTER, 134);
-  int degreeX = CENTER + canvas.textWidth(s) / 2 + 9;  // знака градуса в шрифте нет
+  int degreeX = CENTER + canvas.textWidth(s) / 2 + 9;  // the font has no degree sign
   canvas.drawCircle(degreeX, 114, 5, COLOR_FACE);
   canvas.drawCircle(degreeX, 114, 4, COLOR_FACE);
 

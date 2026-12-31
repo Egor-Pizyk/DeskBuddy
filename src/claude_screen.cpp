@@ -6,7 +6,7 @@
 
 constexpr int CENTER = LCD_SIZE / 2;
 
-// Цвет радуги, hue от 0 до 1.
+// Rainbow colour, hue from 0 to 1.
 static void setHue(LampStyle &style, float hue) {
   uint8_t *channels[] = {&style.r, &style.g, &style.b};
   for (int i = 0; i < 3; i++) {
@@ -27,7 +27,7 @@ static void drawLabel(Canvas &canvas, const char *symbol, const char *label, int
 }
 
 void claudeDraw(Canvas &canvas, ClaudeState state, Vec3 up, uint32_t now) {
-  LampStyle style = {40, 110, 255, 0.35f, 2.5f, 0.55f};  // работает: синий
+  LampStyle style = {40, 110, 255, 0.35f, 2.5f, 0.55f};  // working: blue
   float pulse = 0.5f + 0.5f * sinf(now * 0.005f);
   if (state == CLAUDE_IDLE) {
     style.background = 0.12f;

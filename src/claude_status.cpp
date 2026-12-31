@@ -22,7 +22,7 @@ void ClaudeStatus::report(const char *session, ClaudeState state, uint32_t now) 
   }
   if (!slot) {
     if (state == CLAUDE_IDLE) return;
-    slot = &sessions[0];  // свободное место, а если его нет, самая старая сессия
+    slot = &sessions[0];  // a free slot, or the oldest session if there is none
     for (Session &s : sessions) {
       if (slot->state == CLAUDE_IDLE) break;
       if (s.state == CLAUDE_IDLE || now - s.updatedMs > now - slot->updatedMs) slot = &s;

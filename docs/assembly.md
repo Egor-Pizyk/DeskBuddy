@@ -1,51 +1,51 @@
-# Корпус и сборка
+# Case and assembly
 
-![Все детали по порядку сборки](images/exploded.png)
+![All parts in assembly order](images/exploded.png)
 
-## Печать
+## Printing
 
-Модели лежат в папке [`models/`](../models) в формате STEP. Его открывают PrusaSlicer, OrcaSlicer и Bambu Studio.
+The models are in the [`models/`](../models) folder in STEP format. PrusaSlicer, OrcaSlicer and Bambu Studio can open it.
 
-PLA или PETG, сопло 0,4, слой 0,2, 3 периметра, заполнение 20 %. Если положить детали как в таблице, поддержки не нужны.
+PLA or PETG, 0.4 nozzle, 0.2 layer height, 3 perimeters, 20 % infill. No supports are needed if the parts are placed as described in the table.
 
-**Детали сохранены в том положении, в каком стоят в собранном корпусе.** Крышку, прижим и накладки перед печатью нужно повернуть.
+**The parts are saved in the position they take in the assembled case.** The lid, the clamp and the pads must be rotated before printing.
 
-| Файл | Шт. | Цвет | Что это | Как положить на стол |
+| File | Qty | Colour | What it is | How to place it on the bed |
 |---|---|---|---|---|
-| `01_body` | 1 | синий | Корпус | как есть, лицом вниз |
-| `02_mask` | 1 | чёрный | Маска экрана и отсек аккумулятора. Матовый стол даст матовую маску | как есть |
-| `03_display_clamp` | 1 | любой | Прижим экрана, закрывает аккумулятор от винтов и пайки | **перевернуть**, сплошной стороной вниз |
-| `04_sled` | 1 | любой | Салазки для TP4056, ESP32 и MPU-6050 | как есть |
-| `05_lid` | 1 | синий | Задняя крышка: USB-C, кнопки, вентиляция | **перевернуть**, наружной стороной вниз |
-| `06_button_holder` | 1 | любой | Держатель двух кнопок 6×6×7 | как есть, карманами вверх |
-| `07_button_cap_1`, `07_button_cap_2` | по 1 | белый | Колпачки кнопок, одинаковые | как есть, широкой стороной вниз |
-| `08_pad_1` … `08_pad_4` | по 1 | белый | Накладки на грани с 1–4 точками, на клей | **положить плашмя**, большей стороной вниз |
+| `01_body` | 1 | blue | Body | as is, face down |
+| `02_mask` | 1 | black | Display mask and battery compartment. A textured bed gives a matte mask | as is |
+| `03_display_clamp` | 1 | any | Display clamp, shields the battery from screws and solder joints | **flip**, solid side down |
+| `04_sled` | 1 | any | Sled for the TP4056, ESP32 and MPU-6050 | as is |
+| `05_lid` | 1 | blue | Back lid: USB-C, buttons, ventilation | **flip**, outer side down |
+| `06_button_holder` | 1 | any | Holder for two 6×6×7 buttons | as is, pockets up |
+| `07_button_cap_1`, `07_button_cap_2` | 1 each | white | Button caps, identical | as is, wide side down |
+| `08_pad_1` … `08_pad_4` | 1 each | white | Side pads with 1–4 dots, glued on | **lay flat**, larger side down |
 
-Размер собранного корпуса без накладок: 54 × 54 × 46 мм.
+Size of the assembled case without the pads: 54 × 54 × 46 mm.
 
-Перед печатью всего набора сверь со своими модулями вырезы под экран, TP4056, ESP32 и кнопки: у разных продавцов размеры плат отличаются.
+Before printing the whole set, compare the cut-outs for the display, TP4056, ESP32 and buttons with your own modules: board sizes vary between sellers.
 
-## До корпуса
+## Before the case
 
-1. Перепаяй R3 на TP4056 (маркировка 122) на 3,9 кОм.
-2. Спаяй питание на столе и [проверь мультиметром](hardware.md#проверь-мультиметром).
-3. Прошей `hwtest` и проверь экран, датчик и обе кнопки.
-4. Прошей основную прошивку с `OTA_PASSWORD` и **убедись, что обновление по Wi-Fi проходит**. Потом порт ESP32 будет закрыт.
+1. Replace R3 on the TP4056 (marked 122) with 3.9 kΩ.
+2. Solder the power circuit on the bench and [check it with a multimeter](hardware.md#check-with-a-multimeter).
+3. Flash `hwtest` and check the display, the sensor and both buttons.
+4. Flash the main firmware with `OTA_PASSWORD` set and **make sure an update over Wi-Fi goes through**. The ESP32 port will be closed off later.
 
-## Сборка
+## Assembly
 
-| Вид спереди | Вид сзади |
+| Front view | Back view |
 |---|---|
-| ![Внутри корпуса, вид спереди](images/inside_front.png) | ![Внутри корпуса, вид сзади](images/inside_back.png) |
+| ![Inside the case, front view](images/inside_front.png) | ![Inside the case, back view](images/inside_back.png) |
 
-На виде сзади: фиолетовый MPU-6050, оранжевый держатель с кнопками, чёрная ESP32-C3 на полке и синий TP4056 под ней.
+In the back view: the purple MPU-6050, the orange button holder, the black ESP32-C3 on its shelf and the blue TP4056 below it.
 
-1. Если у экрана припаяна гребёнка, выпаяй её. Провода припаяй прямо к плате и уложи вдоль неё.
-2. Положи экран в маску. Включи его и сдвигай вверх или вниз, пока картинка не встанет по центру окна. Притяни прижим винтами M2 × 4.
-3. Наклей на прижим вспененный скотч и уложи аккумулятор в отсек. Провода выведи через вырез сверху или снизу.
-4. Задвинь TP4056 в направляющие разъёмом назад. ESP32 приклей на полку двусторонним скотчем, MPU-6050 прикрути винтами M2 × 4.
-5. Вставь маску в корпус сзади, за ней салазки. Стойки в углах не дадут собрать криво.
-6. Вложи колпачки в крышку, кнопки в держатель и притяни его винтами M2 × 8.
-7. Закрой крышку четырьмя винтами M2 × 8.
-8. Приклей накладки: 1 сверху, остальные против часовой, если смотреть на лицо.
-9. Сделай [калибровку](firmware.md#калибровка): после сборки датчик мог встать иначе.
+1. If the display has a pin header, desolder it. Solder the wires straight to the board and lay them along it.
+2. Put the display into the mask. Turn it on and slide it up or down until the picture is centred in the window. Fasten the clamp with M2 × 4 screws.
+3. Stick foam tape to the clamp and put the battery into its compartment. Lead the wires out through the cut-out at the top or bottom.
+4. Slide the TP4056 into its rails with the connector facing back. Attach the ESP32 to the shelf with double-sided tape and screw down the MPU-6050 with M2 × 4 screws.
+5. Insert the mask into the body from the back, then the sled. The corner posts prevent misalignment.
+6. Put the caps into the lid and the buttons into the holder, then fasten the holder with M2 × 8 screws.
+7. Close the lid with four M2 × 8 screws.
+8. Glue on the pads: 1 on top, the rest counterclockwise as seen from the face.
+9. Run the [calibration](firmware.md#calibration): the sensor may sit differently after assembly.

@@ -1,17 +1,17 @@
-// Состояние сессий Claude Code. Чистая логика, тесты в test/test_claude.
+// State of Claude Code sessions. Pure logic, tests in test/test_claude.
 #pragma once
 #include <stdint.h>
 
 #include "config.h"
 
-// Порядок задаёт важность: если сессий несколько, показываем самую важную.
+// The order sets priority: with several sessions, the most important one is shown.
 enum ClaudeState { CLAUDE_IDLE, CLAUDE_DONE, CLAUDE_WORKING, CLAUDE_ERROR, CLAUDE_WAITING };
 
-// Имена из запроса: idle, done, working, error, waiting. false: имя неизвестно.
+// Names from the request: idle, done, working, error, waiting. false: unknown name.
 bool parseClaudeState(const char *name, ClaudeState &state);
 
 struct ClaudeStatus {
-  // CLAUDE_IDLE удаляет сессию.
+  // CLAUDE_IDLE removes the session.
   void report(const char *session, ClaudeState state, uint32_t now);
   ClaudeState current(uint32_t now) const;
 

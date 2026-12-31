@@ -1,4 +1,4 @@
-// Экран таймера фокуса.
+// Focus timer screen.
 #pragma once
 #include "display.h"
 #include "focus_timer.h"

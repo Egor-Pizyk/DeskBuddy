@@ -3,7 +3,7 @@
 #include <Arduino.h>
 
 constexpr int FRAME = 8;
-constexpr int SILL_Y = 204;  // ниже подоконник с часами
+constexpr int SILL_Y = 204;  // below is the windowsill with the clock
 constexpr int CENTER = LCD_SIZE / 2;
 
 struct Rgb {
@@ -18,14 +18,14 @@ static void setColor(Canvas &canvas, int index, Rgb c) {
   canvas.setPaletteColor(index, (uint8_t)c.r, (uint8_t)c.g, (uint8_t)c.b);
 }
 
-static uint32_t noise(uint32_t n) {  // постоянное «случайное» число для номера n
+static uint32_t noise(uint32_t n) {  // constant "random" number for index n
   n = (n ^ 61) * 2654435761u;
   n ^= n >> 15;
   n *= 2246822519u;
   return n ^ n >> 13;
 }
 
-// Насколько светло: 0 ночь, 1 день. Переход занимает по 40 минут до и после восхода и заката.
+// How light it is: 0 night, 1 day. The transition takes 40 minutes before and after sunrise and sunset.
 static float daylight(int minute, int sunrise, int sunset) {
   float fromEdge = min(minute - sunrise, sunset - minute);
   return constrain((fromEdge + 40) / 80, 0.0f, 1.0f);
@@ -50,12 +50,12 @@ static void drawSky(Canvas &canvas, float light, float glow, float gray) {
 static void drawStars(Canvas &canvas, uint32_t now) {
   for (int i = 0; i < 45; i++) {
     uint32_t n = noise(i);
-    if (noise(i + now / 400) % 12 == 0) continue;  // мерцание
+    if (noise(i + now / 400) % 12 == 0) continue;  // flicker
     canvas.fillRect(n % LCD_SIZE, (n >> 10) % 140, 1 + i % 2, 1 + i % 2, COLOR_WHITE);
   }
 }
 
-// progress: доля пути по небу от восхода до заката светила.
+// progress: share of the path across the sky from rise to set.
 static void drawSunOrMoon(Canvas &canvas, bool sun, float progress) {
   int x = 25 + 190 * progress;
   int y = 150 - 110 * sinf(progress * PI);
@@ -150,7 +150,7 @@ void windowDraw(Canvas &canvas, const DayData &data, uint32_t now) {
   float light = daylight(minute, sunrise, sunset);
   float glow = max(0.0f, 1 - min(abs(minute - sunrise), abs(minute - sunset)) / 55.0f);
   float gray = kind == SKY_CLEAR ? 0 : kind == SKY_PARTLY ? 0.2f : 0.85f;
-  bool flash = kind == SKY_STORM && now % 5000 < 120;  // молния
+  bool flash = kind == SKY_STORM && now % 5000 < 120;  // lightning
   if (flash) light = 1;
 
   Rgb cloud = mix({45, 52, 70}, {235, 240, 245}, light);

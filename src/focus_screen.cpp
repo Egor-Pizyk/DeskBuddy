@@ -6,7 +6,7 @@ constexpr int CENTER = LCD_SIZE / 2;
 constexpr int RING_OUTER = 114;
 constexpr int RING_INNER = 104;
 
-// Расходящиеся круги. Первые FOCUS_ALERT_MS ещё и мигает весь экран.
+// Expanding circles. For the first FOCUS_ALERT_MS the whole screen also flashes.
 static void drawFinished(Canvas &canvas, uint32_t elapsed) {
   bool inverted = elapsed < FOCUS_ALERT_MS && elapsed / FOCUS_BLINK_MS % 2 == 0;
   int background = inverted ? COLOR_FACE : COLOR_BG;
@@ -31,13 +31,13 @@ void focusDraw(Canvas &canvas, const FocusTimer &timer, uint32_t now) {
   }
 
   canvas.fillScreen(COLOR_BG);
-  // Кольцо убывает по часовой стрелке, начиная сверху.
+  // The ring shrinks clockwise, starting from the top.
   float gone = 360.0f * (FOCUS_MS - timer.leftMs) / FOCUS_MS;
   canvas.fillArc(CENTER, CENTER, RING_OUTER, RING_INNER, 0, 360, COLOR_DIM);
   canvas.fillArc(CENTER, CENTER, RING_OUTER, RING_INNER, 270 + gone, 630,
                  timer.running ? COLOR_FACE : COLOR_WHITE);
 
-  uint32_t seconds = (timer.leftMs + 999) / 1000;  // 25:00 видно целую секунду, 0:00 только в конце
+  uint32_t seconds = (timer.leftMs + 999) / 1000;  // 25:00 stays for a full second, 0:00 appears only at the end
   char text[8];
   snprintf(text, sizeof(text), "%02u:%02u", (unsigned)(seconds / 60), (unsigned)(seconds % 60));
   canvas.setFont(&fonts::Font7);

@@ -1,4 +1,4 @@
-// Кнопка на GND с антидребезгом.
+// Button to GND with debouncing.
 #pragma once
 #include <Arduino.h>
 
@@ -14,7 +14,7 @@ struct Button {
 
   void begin() { pinMode(pin, INPUT_PULLUP); }
 
-  // Возвращает true один раз на каждое нажатие.
+  // Returns true once per press.
   bool pressed() {
     bool raw = digitalRead(pin) == LOW;
     if (raw != lastRaw) {

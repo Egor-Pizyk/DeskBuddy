@@ -17,7 +17,7 @@ void test_starts_when_placed() {
 void test_pauses_when_removed_and_continues() {
   FocusTimer t;
   t.setOnFace(true, 0);
-  t.setOnFace(false, 5000);  // время до снятия учтено без отдельного update()
+  t.setOnFace(false, 5000);  // time before it was taken off counts without a separate update()
   TEST_ASSERT_FALSE(t.running);
   t.update(60000);
   TEST_ASSERT_EQUAL_UINT32(FOCUS_MS - 5000, t.leftMs);
@@ -30,7 +30,7 @@ void test_button_a_pauses_and_continues() {
   FocusTimer t;
   t.setOnFace(true, 0);
   t.toggle(2000);
-  t.setOnFace(true, 9000);  // куб просто стоит: паузу это не снимает
+  t.setOnFace(true, 9000);  // the cube just stands there: this does not clear the pause
   t.update(10000);
   TEST_ASSERT_FALSE(t.running);
   TEST_ASSERT_EQUAL_UINT32(FOCUS_MS - 2000, t.leftMs);
@@ -73,7 +73,7 @@ void test_new_countdown_after_finish() {
   FocusTimer a;
   a.setOnFace(true, 0);
   a.update(FOCUS_MS);
-  a.toggle(FOCUS_MS + 1000);  // кнопкой
+  a.toggle(FOCUS_MS + 1000);  // with the button
   TEST_ASSERT_TRUE(a.running);
   TEST_ASSERT_EQUAL_UINT32(FOCUS_MS, a.leftMs);
 
@@ -82,7 +82,7 @@ void test_new_countdown_after_finish() {
   b.update(FOCUS_MS);
   b.setOnFace(false, FOCUS_MS + 1000);
   TEST_ASSERT_TRUE(b.finished);
-  b.setOnFace(true, FOCUS_MS + 5000);  // переставили на грань заново
+  b.setOnFace(true, FOCUS_MS + 5000);  // placed on the face again
   TEST_ASSERT_FALSE(b.finished);
   TEST_ASSERT_EQUAL_UINT32(FOCUS_MS, b.leftMs);
 }

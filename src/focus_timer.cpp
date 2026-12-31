@@ -14,7 +14,7 @@ void FocusTimer::reset() {
 
 void FocusTimer::setOnFace(bool on, uint32_t now) {
   if (on == onFace) return;
-  update(now);  // учесть время до этого момента
+  update(now);  // account for the time up to this moment
   onFace = on;
   if (on) {
     start(now);

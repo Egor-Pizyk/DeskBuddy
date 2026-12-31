@@ -51,7 +51,7 @@ void test_full_table_replaces_oldest() {
     id[0] = 'a' + i;
     c.report(id, CLAUDE_WORKING, i);
   }
-  TEST_ASSERT_EQUAL(CLAUDE_WORKING, c.current(100));  // самая старая, ждущая, вытеснена
+  TEST_ASSERT_EQUAL(CLAUDE_WORKING, c.current(100));  // the oldest one, waiting, was evicted
 }
 
 void test_unknown_idle_changes_nothing() {

@@ -1,21 +1,21 @@
-// Описание экрана для LovyanGFX.
+// Display description for LovyanGFX.
 #pragma once
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
 
 #include "config.h"
 
-// Весь кадр рисуется в спрайт с палитрой: 1 байт на пиксель, 58 КБ вместо 115.
-// В функции рисования спрайта передаётся номер цвета. Функции со сглаживанием
-// (drawWideLine, fillSmooth...) с палитрой падают, их не использовать.
+// The whole frame is drawn into a palette sprite: 1 byte per pixel, 58 KB instead of 115.
+// Sprite drawing functions take a colour index. Anti-aliased functions
+// (drawWideLine, fillSmooth...) crash with a palette, do not use them.
 using Canvas = lgfx::LGFX_Sprite;
 enum Color {
   COLOR_BG, COLOR_FACE, COLOR_WHITE, COLOR_DIM, COLOR_SUN, COLOR_CLOUD, COLOR_RAIN, COLOR_MOON,
-  COLOR_FRAME, COLOR_RED, COLOR_GREEN, COLOR_BUILDING, COLOR_WINDOW_CLOUD,  // последние два меняет окно
+  COLOR_FRAME, COLOR_RED, COLOR_GREEN, COLOR_BUILDING, COLOR_WINDOW_CLOUD,  // the window changes the last two
 };
-constexpr int PALETTE_SKY = 32;  // градиент неба
+constexpr int PALETTE_SKY = 32;  // sky gradient
 constexpr int SKY_COLORS = 64;
-constexpr int PALETTE_LAMP = 128;  // 128 оттенков лампы
+constexpr int PALETTE_LAMP = 128;  // 128 lamp shades
 
 inline bool createCanvas(Canvas &canvas) {
   canvas.setColorDepth(lgfx::palette_8bit);
@@ -58,7 +58,7 @@ class Display : public lgfx::LGFX_Device {
   Display() {
     auto b = bus.config();
     b.spi_host = SPI2_HOST;
-    b.spi_mode = 3;  // без CS экран работает только в режиме 3
+    b.spi_mode = 3;  // without CS the display works only in mode 3
     b.freq_write = LCD_SPI_HZ;
     b.pin_sclk = PIN_LCD_SCK;
     b.pin_mosi = PIN_LCD_MOSI;
@@ -79,7 +79,7 @@ class Display : public lgfx::LGFX_Device {
     p.offset_y = LCD_OFFSET_Y;
     p.invert = LCD_INVERT;
     p.rgb_order = LCD_RGB_ORDER;
-    p.readable = false;  // MISO нет
+    p.readable = false;  // no MISO
     p.bus_shared = false;
     panel.config(p);
 
@@ -87,7 +87,7 @@ class Display : public lgfx::LGFX_Device {
       auto l = light.config();
       l.pin_bl = PIN_LCD_BLK;
       l.freq = LCD_BLK_PWM_HZ;
-      l.pwm_channel = 0;  // по умолчанию 7, а у C3 всего 6 каналов
+      l.pwm_channel = 0;  // the default is 7, but the C3 has only 6 channels
       light.config(l);
       panel.setLight(&light);
     }

@@ -26,7 +26,7 @@ bool BatteryMonitor::update(uint32_t mv) {
   }
   percent = batteryPercent((uint32_t)(smoothMv + 0.5f));
 
-  // Из LOW и FULL выходим с запасом, чтобы лицо не прыгало у порога.
+  // Leave LOW and FULL with a margin so the face does not flicker at the threshold.
   bool low = percent <= (state == BATTERY_LOW ? BATTERY_LOW_EXIT : BATTERY_LOW_PERCENT);
   bool full = percent >= (state == BATTERY_FULL ? BATTERY_FULL_EXIT : 100);
   state = low ? BATTERY_LOW : full ? BATTERY_FULL : BATTERY_NORMAL;

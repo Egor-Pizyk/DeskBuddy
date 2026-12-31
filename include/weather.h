@@ -4,11 +4,11 @@
 struct Weather {
   bool valid;
   float temperature, low, high;  // °C
-  int code;                      // код WMO из Open-Meteo
-  int sunrise, sunset;           // минуты от полуночи
+  int code;                      // WMO code from Open-Meteo
+  int sunrise, sunset;           // minutes since midnight
 };
 
 enum WeatherKind { SKY_CLEAR, SKY_PARTLY, SKY_CLOUDY, SKY_FOG, SKY_RAIN, SKY_SNOW, SKY_STORM };
 
-// Чистая функция, тест в test/test_weather.
+// Pure function, test in test/test_weather.
 WeatherKind weatherKind(int wmoCode);

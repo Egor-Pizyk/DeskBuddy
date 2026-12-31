@@ -52,7 +52,7 @@ static bool waitConfirm(Button &a, Button &b) {
   return false;
 }
 
-// Среднее за CALIB_SAMPLE_MS. false, если куб двигали или датчик не отвечает.
+// Average over CALIB_SAMPLE_MS. false if the cube was moved or the sensor does not respond.
 static bool sampleStill(Vec3 &average) {
   delay(CALIB_SETTLE_MS);
   Vec3 sum = {0, 0, 0};
@@ -77,20 +77,20 @@ static bool measureStep(Display &lcd, Button &a, Button &b, bool first, Vec3 &re
     if (first) {
       showText(lcd, "1/2 Stand cube", "arrow UP", "then press button");
       lcd.fillTriangle(120, 15, 90, 65, 150, 65, TFT_WHITE);
-      Serial.println("\nКалибровка 1/2: поставь куб так, чтобы стрелка смотрела вверх. "
-                     "Это будет грань режима 1. Нажми кнопку или Enter.");
+      Serial.println("\nCalibration 1/2: stand the cube so that the arrow points up. "
+                     "This will be the face of mode 1. Press a button or Enter.");
     } else {
       showText(lcd, "2/2 Lay cube", "screen to ceiling", "then press button");
-      Serial.println("Калибровка 2/2: положи куб экраном в потолок. Нажми кнопку или Enter.");
+      Serial.println("Calibration 2/2: lay the cube with the screen to the ceiling. Press a button or Enter.");
     }
     if (!waitConfirm(a, b)) return false;
     showText(lcd, "Hold still...", "");
     if (sampleStill(result)) break;
     showText(lcd, "Cube moved,", "try again");
-    Serial.println("Куб двигался или датчик не отвечает, повтори шаг.");
+    Serial.println("The cube moved or the sensor does not respond, repeat the step.");
     delay(CALIB_MESSAGE_MS);
   }
-  Serial.printf("Замер: X %+.2f Y %+.2f Z %+.2f g\n", result.x, result.y, result.z);
+  Serial.printf("Measured: X %+.2f Y %+.2f Z %+.2f g\n", result.x, result.y, result.z);
   return true;
 }
 
@@ -98,17 +98,17 @@ bool runCalibration(Display &lcd, Button &a, Button &b, Calibration &result) {
   Vec3 up, out;
   for (;;) {
     if (!measureStep(lcd, a, b, true, up) || !measureStep(lcd, a, b, false, out)) {
-      Serial.println("Калибровка отменена: никто не нажал кнопку.");
+      Serial.println("Calibration cancelled: no button was pressed.");
       return false;
     }
     if (makeCalibration(up, out, result)) break;
     showText(lcd, "Wrong position,", "start again");
-    Serial.println("Замеры не под прямым углом, начинаем заново.");
+    Serial.println("The measurements are not at a right angle, starting over.");
     delay(CALIB_MESSAGE_MS);
   }
   bool saved = saveCalibration(result);
   showText(lcd, saved ? "Calibrated" : "Save error", "");
-  Serial.println(saved ? "Калибровка сохранена." : "Ошибка записи в NVS!");
+  Serial.println(saved ? "Calibration saved." : "NVS write error!");
   delay(CALIB_MESSAGE_MS);
   return true;
 }

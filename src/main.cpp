@@ -1,7 +1,7 @@
-// DeskBuddy: лицо, таймер, часы с погодой, светофор Claude Code с лампой и окно.
-// Клавиши в Serial: a и b вместо кнопок, c запускает калибровку,
-// d вместо обеих кнопок, f оставляет на таймере 10 секунд,
-// 1 изображает заряд 8 %, 2 заряд 100 %, 0 возвращает настоящий.
+// DeskBuddy: face, timer, clock with weather, Claude Code traffic light with a lamp, and window.
+// Serial keys: a and b act as the buttons, c starts calibration,
+// d acts as both buttons, f leaves 10 seconds on the timer,
+// 1 fakes an 8 % charge, 2 a 100 % charge, 0 returns to the real one.
 #include <Arduino.h>
 
 #include "battery.h"
@@ -22,7 +22,7 @@
 #include "window_screen.h"
 
 const char *GESTURE_NAMES[] = {"-", "KNOCK", "LIFT", "SHAKE"};
-constexpr int LIGHT_PAGES = 2;  // светофор и окно
+constexpr int LIGHT_PAGES = 2;  // traffic light and window
 constexpr uint32_t FPS_LOG_MS = 5000;
 
 Display lcd;
@@ -30,15 +30,15 @@ Canvas canvas(&lcd);
 Button buttonA(PIN_BUTTON_A);
 Button buttonB(PIN_BUTTON_B);
 ButtonPair buttons;
-Pose face = FACE_1;  // грань, на которой куб стоял последней, она же режим
+Pose face = FACE_1;  // the face the cube last stood on, which is also the mode
 FocusTimer focus;
-RTC_DATA_ATTR uint32_t focusLeftMs = 0;  // переживает глубокий сон
-uint32_t lastActivity = 0;             // последнее движение или нажатие
+RTC_DATA_ATTR uint32_t focusLeftMs = 0;  // survives deep sleep
+uint32_t lastActivity = 0;             // last motion or press
 
 BatteryMonitor battery;
 uint32_t batteryMv = 0;
-uint32_t fakeBatteryMv = 0;  // для проверки клавишами 1 и 2, 0: настоящее измерение
-bool batteryShown = false;   // показ по двум кнопкам
+uint32_t fakeBatteryMv = 0;  // for testing with keys 1 and 2, 0: real measurement
+bool batteryShown = false;   // shown with both buttons
 uint32_t batteryShownMs = 0;
 uint32_t batteryFullMs = 0;
 
@@ -50,7 +50,7 @@ void calibrate() {
   if (runCalibration(lcd, buttonA, buttonB, calibration)) motionSetCalibration(calibration);
   buttons = ButtonPair();
   GestureEvent ignored;
-  while (motionNextGesture(ignored)) {}  // жесты во время калибровки не нужны
+  while (motionNextGesture(ignored)) {}  // gestures during calibration are not needed
   lcd.setRotation(rotationForFace(face));
 }
 
@@ -70,14 +70,14 @@ void updateFace(uint32_t now) {
   if (!isFace(pose) || pose == face) return;
   face = pose;
   lcd.setRotation(rotationForFace(face));
-  Serial.printf("Режим %d\n", face - FACE_1 + 1);
+  Serial.printf("Mode %d\n", face - FACE_1 + 1);
 }
 
 void updateGestures(uint32_t now) {
   GestureEvent event;
   while (motionNextGesture(event)) {
     lastActivity = now;
-    Serial.printf("Жест: %s, пик %.2f g\n", GESTURE_NAMES[event.gesture], event.peak);
+    Serial.printf("Gesture: %s, peak %.2f g\n", GESTURE_NAMES[event.gesture], event.peak);
     if (face != FACE_1) continue;
     if (event.gesture == KNOCK) faceSet(SURPRISED, now);
     if (event.gesture == LIFT) faceSet(SCARED, now);
@@ -91,7 +91,7 @@ void updateBattery(uint32_t now) {
     last = now;
     batteryMv = fakeBatteryMv ? fakeBatteryMv : readBatteryMv();
     if (battery.update(batteryMv)) {
-      Serial.printf("Аккумулятор: %u мВ, %d %%\n", (unsigned)batteryMv, battery.percent);
+      Serial.printf("Battery: %u mV, %d %%\n", (unsigned)batteryMv, battery.percent);
       if (battery.state == BATTERY_FULL) batteryFullMs = now;
     }
   }
@@ -103,7 +103,7 @@ void updateBattery(uint32_t now) {
   faceSetMood(battery.state == BATTERY_LOW ? TIRED : joy ? HAPPY : CALM, now);
 }
 
-// Строка с батарейкой под лицом.
+// Line with a battery icon below the face.
 void drawBattery(const char *text, int percent, int color) {
   const int y = 209, w = 44, h = 22, gap = 10;
   canvas.setFont(&fonts::Font4);
@@ -156,7 +156,7 @@ void drawOta(int percent) {
   canvas.pushSprite(0, 0);
 }
 
-// Зависший датчик оживает только после отключения питания, программно это не лечится.
+// A hung sensor recovers only after a power cycle, software cannot fix it.
 void drawSensorWarning(uint32_t now) {
   static uint32_t lastOk = 0;
   if (motionState().sensorOk) lastOk = now;
@@ -169,7 +169,7 @@ void drawSensorWarning(uint32_t now) {
   canvas.drawString("Sensor error: turn power off and on", 120, 223);
 }
 
-// Полоса, пока держат обе кнопки: видно, что скоро начнётся калибровка.
+// Progress bar while both buttons are held: shows that calibration is about to start.
 void drawHoldProgress(float progress) {
   if (progress <= 0) return;
   canvas.fillRect(0, 80, LCD_SIZE, 80, COLOR_BG);
@@ -200,7 +200,7 @@ void drawFrame(uint32_t now) {
   canvas.pushSprite(0, 0);
 }
 
-// То, что нельзя пропустить: ответ для Claude Code и конец таймера.
+// Things that must not be missed: a reply for Claude Code and the end of the timer.
 bool needsAttention() {
   if (face == FACE_2) return focus.finished;
   return face == FACE_4 && lightPage == 0 && netClaudeState() == CLAUDE_WAITING;
@@ -210,7 +210,7 @@ void updateBrightness(bool idle) {
   static int shown = -1;
   int target = idle ? BRIGHTNESS_IDLE : BRIGHTNESS_ACTIVE;
   if (shown < 0) shown = target;
-  if (shown < target) shown = min(shown + 12, target);  // плавно
+  if (shown < target) shown = min(shown + 12, target);  // smoothly
   if (shown > target) shown = max(shown - 3, target);
   lcd.setBrightness(shown);
 }
@@ -226,7 +226,7 @@ void logFps(uint32_t now, uint32_t frameUs) {
   frames++;
   longestUs = max(longestUs, frameUs);
   if (now - start < FPS_LOG_MS) return;
-  Serial.printf("%.1f кадров/с, самый долгий кадр %.1f мс, свободно %u КБ, АКБ %u мВ\n",
+  Serial.printf("%.1f fps, longest frame %.1f ms, free %u KB, battery %u mV\n",
                 frames * 1000.0f / (now - start), longestUs / 1000.0f,
                 (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)batteryMv);
   start = now;
@@ -235,28 +235,28 @@ void logFps(uint32_t now, uint32_t frameUs) {
 
 void setup() {
   Serial.begin(115200);
-  // Не ставить 0: в ядре 2.0.17 счётчик попыток уходит ниже нуля, и вывод зависает,
-  // если USB подключён, а порт никто не читает.
+  // Do not set 0: in core 2.0.17 the retry counter goes below zero and output hangs
+  // if USB is connected but nobody reads the port.
   Serial.setTxTimeoutMs(1);
   sleepCheckOnBoot();
-  if (!wokeFromSleep()) delay(1000);  // USB CDC нужно время, чтобы подключиться
+  if (!wokeFromSleep()) delay(1000);  // USB CDC needs time to connect
   if (wokeFromSleep() && focusLeftMs > 0) focus.leftMs = focusLeftMs;
-  Serial.println("\nDeskBuddy. Клавиши: a, b вместо кнопок, d обе, c калибровка, f 10 секунд, 0-2 заряд");
+  Serial.println("\nDeskBuddy. Keys: a, b act as buttons, d both, c calibration, f 10 seconds, 0-2 battery");
 
   buttonA.begin();
   buttonB.begin();
   lcd.init();
   lcd.setFont(&fonts::Font4);
   lcd.setBrightness(BRIGHTNESS_ACTIVE);
-  if (!createCanvas(canvas)) Serial.println("Не хватило памяти на спрайт!");
-  Serial.printf("Датчик: %s\n", motionBegin() ? "ok" : "ошибка");
+  if (!createCanvas(canvas)) Serial.println("Not enough memory for the sprite!");
+  Serial.printf("Sensor: %s\n", motionBegin() ? "ok" : "error");
 
   netBegin(drawOta);
   Calibration calibration;
   if (loadCalibration(calibration)) {
     motionSetCalibration(calibration);
   } else {
-    Serial.println("Калибровки нет.");
+    Serial.println("No calibration.");
     calibrate();
   }
 }
@@ -270,7 +270,7 @@ void loop() {
     calibrate();
     return;
   }
-  buttonA.pressed();  // обновляют состояние down
+  buttonA.pressed();  // update the down state
   buttonB.pressed();
   Press press = buttons.update(buttonA.down, buttonB.down, now);
   if (press == PRESS_BOTH_LONG) {
@@ -283,14 +283,14 @@ void loop() {
   if (key == '0') fakeBatteryMv = 0;
   if (key == '1') fakeBatteryMv = 3660;
   if (key == '2') fakeBatteryMv = 4200;
-  if (key >= '0' && key <= '2') battery = BatteryMonitor();  // без долгого сглаживания
+  if (key >= '0' && key <= '2') battery = BatteryMonitor();  // without the long smoothing
   if (pressedA) Serial.println("A");
   if (pressedB) Serial.println("B");
   if (pressedBoth) Serial.println("A+B");
 
   if (key >= 0 || press != PRESS_NONE || buttonA.down || buttonB.down) {
     lastActivity = now;
-    lastFrame = 0;  // сразу показать результат нажатия
+    lastFrame = 0;  // show the result of the press at once
   }
 
   netLoop();
@@ -307,10 +307,10 @@ void loop() {
     if (pressedB) focus.reset();
     if (key == 'f' && !focus.finished) focus.leftMs = min(focus.leftMs, FOCUS_TEST_MS);
   }
-  int turn = pressedB - pressedA;  // A: предыдущий экран, B: следующий
+  int turn = pressedB - pressedA;  // A: previous screen, B: next
   if (face == FACE_3) dayPage = (dayPage + turn + DAY_PAGES) % DAY_PAGES;
   if (face == FACE_4) lightPage = (lightPage + turn + LIGHT_PAGES) % LIGHT_PAGES;
-  if (focus.update(now)) Serial.println("Таймер: время вышло");
+  if (focus.update(now)) Serial.println("Timer: time is up");
 
   bool idle = now - lastActivity >= IDLE_AFTER_MS && !needsAttention();
   if (now - lastFrame >= framePeriod(idle)) {

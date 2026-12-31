@@ -1,6 +1,6 @@
-// Тест железа, отдельная сборка: pio run -e hwtest -t upload
-// B: следующий экран, A: следующий шаг внутри экрана.
-// Пока ни одна кнопка не нажата, экраны листаются сами.
+// Hardware test, a separate build: pio run -e hwtest -t upload
+// B: next screen, A: next step within a screen.
+// Screens advance on their own until a button is pressed.
 #include <Arduino.h>
 
 #include "battery_adc.h"
@@ -33,7 +33,7 @@ volatile uint32_t intCount = 0;
 
 void IRAM_ATTR onMpuInt() { intCount = intCount + 1; }
 
-// --- Экраны ---
+// --- Screens ---
 
 void drawColors() {
   struct { uint16_t color, text; const char *name; } const list[] = {
@@ -42,13 +42,13 @@ void drawColors() {
       {TFT_BLACK, TFT_WHITE, "BLACK"}, {lcd.color565(0x8F, 0xE3, 0xFF), TFT_BLACK, "8FE3FF"},
   };
   lcd.setTextDatum(textdatum_t::middle_center);
-  if (step == 0) {  // все цвета полосами
+  if (step == 0) {  // all colours as stripes
     for (int i = 0; i < 6; i++) {
       lcd.fillRect(0, i * 40, LCD_SIZE, 40, list[i].color);
       lcd.setTextColor(list[i].text);
       lcd.drawString(list[i].name, LCD_SIZE / 2, i * 40 + 20);
     }
-  } else {  // один цвет на весь экран
+  } else {  // one colour on the whole screen
     lcd.fillScreen(list[step - 1].color);
     lcd.setTextColor(list[step - 1].text);
     lcd.drawString(list[step - 1].name, LCD_SIZE / 2, LCD_SIZE / 2);
@@ -59,23 +59,23 @@ void drawRotation() {
   const int last = LCD_SIZE - 1;
   lcd.setRotation(step);
   lcd.fillScreen(TFT_NAVY);
-  lcd.drawRect(0, 0, LCD_SIZE, LCD_SIZE, TFT_WHITE);  // рамка в 1 пиксель по самому краю
-  lcd.fillRect(0, 0, 12, 12, TFT_RED);                // левый верхний
-  lcd.fillRect(last - 11, 0, 12, 12, TFT_GREEN);      // правый верхний
-  lcd.fillRect(0, last - 11, 12, 12, TFT_YELLOW);     // левый нижний
+  lcd.drawRect(0, 0, LCD_SIZE, LCD_SIZE, TFT_WHITE);  // 1-pixel frame along the very edge
+  lcd.fillRect(0, 0, 12, 12, TFT_RED);                // top left
+  lcd.fillRect(last - 11, 0, 12, 12, TFT_GREEN);      // top right
+  lcd.fillRect(0, last - 11, 12, 12, TFT_YELLOW);     // bottom left
   lcd.fillRect(last - 11, last - 11, 12, 12, TFT_WHITE);
-  lcd.fillTriangle(120, 30, 95, 75, 145, 75, TFT_WHITE);  // стрелка вверх
+  lcd.fillTriangle(120, 30, 95, 75, 145, 75, TFT_WHITE);  // arrow up
   lcd.setTextColor(TFT_WHITE);
   lcd.setTextDatum(textdatum_t::middle_center);
   lcd.drawString("ROTATION " + String(step), 120, 130);
 }
 
-// Шаги: плавно, 100 %, 10 %, 0 %.
+// Steps: fade, 100 %, 10 %, 0 %.
 int backlightPercent() {
   if (step == 1) return 100;
   if (step == 2) return 10;
   if (step == 3) return 0;
-  int phase = millis() / 10 % 200;  // 2 секунды в одну сторону
+  int phase = millis() / 10 % 200;  // 2 seconds each way
   return phase < 100 ? 100 - phase : phase - 100;
 }
 
@@ -91,7 +91,7 @@ void drawBacklight() {
 void drawSensorRow(int row, const String &text, uint16_t color = TFT_WHITE) {
   lcd.setTextDatum(textdatum_t::top_left);
   lcd.setTextColor(color, TFT_BLACK);
-  lcd.setTextPadding(LCD_SIZE - 10);  // затирает старый текст без мигания
+  lcd.setTextPadding(LCD_SIZE - 10);  // erases old text without flicker
   lcd.drawString(text, 10, 6 + row * 29);
   lcd.setTextPadding(0);
 }
@@ -136,7 +136,7 @@ void nextStep() {
   if (screen != SENSORS) showScreen();
 }
 
-// --- Опрос и вывод ---
+// --- Polling and output ---
 
 void updateSensors() {
   accelOk = mpuRead(accel);
@@ -146,42 +146,42 @@ void updateSensors() {
 
 void printStatus() {
   if (whoAmI < 0) {
-    Serial.print("MPU не отвечает");
+    Serial.print("MPU does not respond");
   } else {
     Serial.printf("WHO_AM_I 0x%02X", whoAmI);
   }
   if (accelOk) {
     Serial.printf(" | X %+.2f Y %+.2f Z %+.2f g", accel.x, accel.y, accel.z);
   } else {
-    Serial.print(" | оси не читаются");
+    Serial.print(" | axes cannot be read");
   }
-  Serial.printf(" | INT %u/с | АКБ %u мВ%s | A:%d B:%d\n", (unsigned)intPerSecond,
-                (unsigned)batteryMv, batteryMv < BATTERY_ABSENT_MV ? " (нет)" : "",
+  Serial.printf(" | INT %u/s | battery %u mV%s | A:%d B:%d\n", (unsigned)intPerSecond,
+                (unsigned)batteryMv, batteryMv < BATTERY_ABSENT_MV ? " (none)" : "",
                 buttonA.down, buttonB.down);
 }
 
 void setup() {
   Serial.begin(115200);
-  // Не ставить 0: в ядре 2.0.17 счётчик попыток уходит ниже нуля, и вывод зависает,
-  // если USB подключён, а порт никто не читает.
+  // Do not set 0: in core 2.0.17 the retry counter goes below zero and output hangs
+  // if USB is connected but nobody reads the port.
   Serial.setTxTimeoutMs(1);
-  delay(1000);               // USB CDC нужно время, чтобы подключиться
-  Serial.println("\nDeskBuddy, этап 1: тест железа");
+  delay(1000);               // USB CDC needs time to connect
+  Serial.println("\nDeskBuddy, stage 1: hardware test");
 
   buttonA.begin();
   buttonB.begin();
 
   bool lcdOk = lcd.init();
-  Serial.printf("Экран: init %s (ответить он не может, MISO нет)\n", lcdOk ? "ok" : "ошибка");
+  Serial.printf("Display: init %s (it cannot reply, there is no MISO)\n", lcdOk ? "ok" : "error");
   lcd.setFont(&fonts::Font4);
   showScreen();
 
-  // Подтяжка вниз: если провод INT не подключён, счётчик останется нулём.
+  // Pull-down: if the INT wire is not connected, the counter stays at zero.
   pinMode(PIN_MPU_INT, INPUT_PULLDOWN);
   attachInterrupt(digitalPinToInterrupt(PIN_MPU_INT), onMpuInt, RISING);
   mpuBeginBus();
   whoAmI = mpuWhoAmI();
-  Serial.printf("Настройка MPU: %s\n", mpuSetup() ? "ok" : "ошибка");
+  Serial.printf("MPU setup: %s\n", mpuSetup() ? "ok" : "error");
 }
 
 void loop() {
@@ -192,13 +192,13 @@ void loop() {
   if (buttonA.pressed()) {
     autoMode = false;
     pressesA++;
-    Serial.println("Нажата A");
+    Serial.println("A pressed");
     nextStep();
   }
   if (buttonB.pressed()) {
     autoMode = false;
     pressesB++;
-    Serial.println("Нажата B");
+    Serial.println("B pressed");
     nextScreen();
   }
 

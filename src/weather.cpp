@@ -1,6 +1,6 @@
 #include "weather.h"
 
-// Коды: https://open-meteo.com/en/docs, раздел WMO Weather interpretation codes.
+// Codes: https://open-meteo.com/en/docs, section WMO Weather interpretation codes.
 WeatherKind weatherKind(int code) {
   if (code <= 1) return SKY_CLEAR;
   if (code == 2) return SKY_PARTLY;

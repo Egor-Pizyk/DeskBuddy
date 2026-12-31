@@ -1,13 +1,13 @@
-// Скопируй в include/secrets.h и заполни. Сам secrets.h в git не попадает.
+// Copy to include/secrets.h and fill in. secrets.h itself is not tracked by git.
 #pragma once
 
-// Сеть 2,4 ГГц. Пустое имя: робот работает без Wi-Fi.
+// 2.4 GHz network. Empty name: the robot works without Wi-Fi.
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
 
-// Пароль для прошивки по воздуху. Пустой: OTA выключена.
+// Password for over-the-air updates. Empty: OTA is off.
 #define OTA_PASSWORD ""
 
-// Секрет для POST /api/status, его шлют хуки Claude Code. Пустой: приём выключен.
-// Создать: openssl rand -hex 16
+// Secret for POST /api/status, sent by the Claude Code hooks. Empty: the endpoint is off.
+// Generate with: openssl rand -hex 16
 #define STATUS_SECRET ""

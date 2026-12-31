@@ -26,7 +26,7 @@ void test_low_with_margin() {
   TEST_ASSERT_EQUAL(BATTERY_NORMAL, b.state);
   feed(b, 3685);
   TEST_ASSERT_EQUAL(BATTERY_LOW, b.state);
-  feed(b, 3700);  // 12 %: ещё просим зарядить
+  feed(b, 3700);  // 12 %: still asking to be charged
   TEST_ASSERT_EQUAL(BATTERY_LOW, b.state);
   feed(b, 3730);
   TEST_ASSERT_EQUAL(BATTERY_NORMAL, b.state);
@@ -66,15 +66,15 @@ void test_critical() {
   TEST_ASSERT_FALSE(b.critical());
   feed(b, 3350);
   TEST_ASSERT_FALSE(b.critical());
-  b.update(3000);  // короткая просадка
+  b.update(3000);  // short dip
   TEST_ASSERT_FALSE(b.critical());
   feed(b, 3250);
   TEST_ASSERT_TRUE(b.critical());
-  feed(b, 0);  // аккумулятора нет: не засыпать
+  feed(b, 0);  // no battery: do not fall asleep
   TEST_ASSERT_FALSE(b.critical());
 }
 
-// --- Две кнопки ---
+// --- Two buttons ---
 
 struct Hands {
   ButtonPair pair;
@@ -92,17 +92,17 @@ struct Hands {
 
 void test_single_press() {
   Hands h;
-  h.hold(true, false, 60);  // быстрое
+  h.hold(true, false, 60);  // quick
   h.hold(false, false, 50);
   h.expect(1, 0, 0);
-  h.hold(false, true, 2000);  // долгое срабатывает один раз
+  h.hold(false, true, 2000);  // a long press fires once
   h.hold(false, false, 50);
   h.expect(1, 1, 0);
 }
 
 void test_both_do_not_trigger_singles() {
   Hands h;
-  h.hold(true, false, 40);  // вторая кнопка всегда чуть позже
+  h.hold(true, false, 40);  // the second button is always slightly later
   h.hold(true, true, 200);
   h.hold(false, true, 30);
   h.hold(false, false, 50);

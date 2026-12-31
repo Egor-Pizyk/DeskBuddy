@@ -1,84 +1,84 @@
-# Железо
+# Hardware
 
-## Детали
+## Parts
 
-### Электроника
+### Electronics
 
-| Деталь | Шт. | Зачем |
+| Part | Qty | Purpose |
 |---|---|---|
-| ESP32-C3 SuperMini, flash 4 МБ | 1 | контроллер |
-| Экран ST7789 240×240, SPI, 7 контактов без CS | 1 | изображение |
-| Модуль MPU-6050 | 1 | ориентация, стук, тряска |
-| Модуль TP4056 с USB-C, защитой и выводами OUT+ и OUT− | 1 | зарядка аккумулятора |
-| Li-Po 3,7 В 700 мАч с платой защиты | 1 | питание |
-| Тактовая кнопка 6×6×7 мм | 2 | кнопки A и B |
-| Диод Шоттки 1N5819 | 2 | D1 и D2, выбор USB или аккумулятора |
-| Резистор 100 кОм | 2 | R1 и R2, делитель для замера заряда |
-| Резистор 3,9 кОм, SMD 0603 | 1 | вместо R3 на TP4056 |
-| Конденсатор 100 мкФ, 10 В и выше | 1 | C1, держит просадки от Wi-Fi |
+| ESP32-C3 SuperMini, 4 MB flash | 1 | controller |
+| ST7789 240×240 display, SPI, 7 pins, no CS | 1 | picture |
+| MPU-6050 module | 1 | orientation, knocks, shaking |
+| TP4056 module with USB-C, protection and OUT+ / OUT− pads | 1 | battery charging |
+| Li-Po 3.7 V 700 mAh with a protection board | 1 | power |
+| Tactile button 6×6×7 mm | 2 | buttons A and B |
+| Schottky diode 1N5819 | 2 | D1 and D2, choose between USB and battery |
+| Resistor 100 kΩ | 2 | R1 and R2, divider for battery measurement |
+| Resistor 3.9 kΩ, SMD 0603 | 1 | replaces R3 on the TP4056 |
+| Capacitor 100 µF, 10 V or higher | 1 | C1, covers voltage dips caused by Wi-Fi |
 
-### Крепёж и монтаж
+### Fasteners and mounting
 
-| Деталь | Шт. | Зачем |
+| Part | Qty | Purpose |
 |---|---|---|
-| Саморез M2 × 8 | 6 | крышка (4) и держатель кнопок (2) |
-| Саморез M2 × 4 | 6 | экран и MPU-6050 |
-| Провод 30 AWG | | монтаж |
-| Вспененный скотч 0,5–1 мм | | аккумулятор |
-| Двусторонний скотч | | ESP32 на полке |
-| Клей | | накладки с точками |
+| M2 × 8 self-tapping screw | 6 | lid (4) and button holder (2) |
+| M2 × 4 self-tapping screw | 6 | display and MPU-6050 |
+| 30 AWG wire | | wiring |
+| Foam tape 0.5–1 mm | | battery |
+| Double-sided tape | | ESP32 on its shelf |
+| Glue | | dotted pads |
 
-### Инструменты
+### Tools
 
-Паяльник, мультиметр, 3D-принтер, кабель USB-C с передачей данных.
+Soldering iron, multimeter, 3D printer, USB-C data cable.
 
-## Схема
+## Diagram
 
-![Схема подключения](images/wiring.png)
+![Wiring diagram](images/wiring.png)
 
-## Что с чем соединить
+## Connections
 
-| ESP32-C3 | Куда | Зачем |
+| ESP32-C3 | Connects to | Purpose |
 |---|---|---|
-| 5V | катоды D1 и D2, плюс C1 | питание |
-| GND | OUT−, GND экрана и MPU, кнопки, R2, минус C1 | общая земля |
-| 3V3 | VCC экрана, VCC MPU-6050 | питание модулей |
-| GPIO6 | SCK экрана | такт SPI |
-| GPIO5 | SDA экрана | данные SPI |
-| GPIO7 | RES экрана | сброс |
-| GPIO9 | DC экрана | команда или данные |
-| GPIO10 | BLK экрана | яркость, ШИМ |
-| GPIO20 | SDA MPU-6050 | данные I²C |
-| GPIO21 | SCL MPU-6050 | такт I²C |
-| GPIO0 | INT MPU-6050 | пробуждение от движения |
-| GPIO1 | середина R1 и R2 | заряд аккумулятора |
-| GPIO4 | кнопка A на GND | предыдущий экран, пауза таймера |
-| GPIO3 | кнопка B на GND | следующий экран, сброс таймера |
-| GPIO2, GPIO8 | не подключать | влияют на загрузку |
+| 5V | cathodes of D1 and D2, C1 plus | power |
+| GND | OUT−, display and MPU GND, buttons, R2, C1 minus | common ground |
+| 3V3 | display VCC, MPU-6050 VCC | power for the modules |
+| GPIO6 | display SCK | SPI clock |
+| GPIO5 | display SDA | SPI data |
+| GPIO7 | display RES | reset |
+| GPIO9 | display DC | command or data |
+| GPIO10 | display BLK | brightness, PWM |
+| GPIO20 | MPU-6050 SDA | I²C data |
+| GPIO21 | MPU-6050 SCL | I²C clock |
+| GPIO0 | MPU-6050 INT | wake on motion |
+| GPIO1 | midpoint of R1 and R2 | battery level |
+| GPIO4 | button A to GND | previous screen, timer pause |
+| GPIO3 | button B to GND | next screen, timer reset |
+| GPIO2, GPIO8 | leave unconnected | affect boot |
 
-В ранней версии схемы SCK и SDA экрана были перепутаны. Правильно так, как здесь: **SCK на GPIO6, SDA на GPIO5**. Если уже припаял наоборот, поменяй местами `PIN_LCD_SCK` и `PIN_LCD_MOSI` в `include/config.h`.
+An early version of the diagram had the display's SCK and SDA swapped. The correct wiring is the one shown here: **SCK to GPIO6, SDA to GPIO5**. If you have already soldered them the other way round, swap `PIN_LCD_SCK` and `PIN_LCD_MOSI` in `include/config.h`.
 
-Выводы AD0, XDA и XCL на MPU-6050 не подключаются.
+Leave AD0, XDA and XCL on the MPU-6050 unconnected.
 
-## Питание
+## Power
 
-- USB питает плату через D1, аккумулятор через D2. Диоды не пускают 5 В обратно в аккумулятор. Полоска на диоде смотрит к пину 5V.
-- R1 подключается к OUT+, **до** диода D2. Иначе заряд будет занижен.
-- R3 на TP4056 (маркировка 122) задаёт ток зарядки 1 А, для 700 мАч это много. С резистором 3,9 кОм ток около 0,3 А.
+- USB powers the board through D1, the battery through D2. The diodes keep 5 V from flowing back into the battery. The stripe on each diode faces the 5V pin.
+- R1 connects to OUT+, **before** diode D2. Otherwise the battery level reads too low.
+- R3 on the TP4056 (marked 122) sets the charging current to 1 A, which is too much for 700 mAh. With a 3.9 kΩ resistor the current is about 0.3 A.
 
-> **Не подключай аккумулятор к пину 3V3.** На заряженном Li-Po до 4,2 В, а ESP32-C3 рассчитан максимум на 3,6 В. Стабилизатор стоит только на пути от пина 5V.
+> **Do not connect the battery to the 3V3 pin.** A charged Li-Po reaches 4.2 V, while the ESP32-C3 is rated for 3.6 V at most. Only the 5V pin goes through the voltage regulator.
 
-## Проверь мультиметром
+## Check with a multimeter
 
-1. **Земля.** IN− и OUT− на TP4056 должны звониться между собой. Если нет, соедини их проводом. B− остаётся отдельно, на общую землю его не сажай.
-2. **Питание.** На пине 5V около 4,7 В с кабелем. Без кабеля на 0,3 В меньше, чем на аккумуляторе.
-3. **Подсветка.** Измерь ток от 3,3 В к BLK. Если больше 20 мА, поставь транзистор вместо прямого подключения к GPIO10.
+1. **Ground.** IN− and OUT− on the TP4056 must have continuity. If they do not, join them with a wire. B− stays separate, do not connect it to the common ground.
+2. **Power.** The 5V pin reads about 4.7 V with the cable plugged in. Without the cable it reads 0.3 V less than the battery.
+3. **Backlight.** Measure the current from 3.3 V to BLK. If it is above 20 mA, use a transistor instead of connecting BLK directly to GPIO10.
 
-## Если экран не работает
+## If the display does not work
 
-| Симптом | Что проверить |
+| Symptom | What to check |
 |---|---|
-| Подсветка есть, картинки нет | не перепутаны ли SCK и SDA. Экрану без CS нужен режим SPI 3, в прошивке он уже включён |
-| Красный и синий перепутаны | `LCD_RGB_ORDER` в `include/config.h` |
-| Цвета как на негативе | `LCD_INVERT` |
-| Помехи | снизить `LCD_SPI_HZ` до 20000000 |
+| Backlight is on but there is no picture | whether SCK and SDA are swapped. A display without CS needs SPI mode 3, which the firmware already uses |
+| Red and blue are swapped | `LCD_RGB_ORDER` in `include/config.h` |
+| Colours look like a negative | `LCD_INVERT` |
+| Noise | lower `LCD_SPI_HZ` to 20000000 |

@@ -2,7 +2,7 @@
 
 #include "config.h"
 
-// Тряска: несколько сильных взмахов подряд, каждый в сторону, обратную предыдущему.
+// Shake: several strong swings in a row, each opposite to the previous one.
 bool GestureDetector::detectShake(Vec3 motion, uint32_t now) {
   if (shakePaused && now - shakeMs < SHAKE_PAUSE_MS) return false;
   shakePaused = false;
@@ -44,7 +44,7 @@ Gesture GestureDetector::update(Vec3 accel, uint32_t now) {
   if (deviation > activity) activity = deviation;
 
   if (detectShake(motion, now)) {
-    lifted = true;  // тряску не считаем ещё и подъёмом
+    lifted = true;  // do not also count a shake as a lift
     return SHAKE;
   }
 
@@ -65,7 +65,7 @@ Gesture GestureDetector::update(Vec3 accel, uint32_t now) {
     return GESTURE_NONE;
   }
 
-  // При плавном движении ускорение на миг проходит через ноль, поэтому ждём тишины.
+  // In a smooth movement acceleration briefly passes through zero, so wait for quiet.
   if (moving && now - lastActiveMs >= MOVE_END_MS) {
     moving = false;
     if (fromRest && !lifted && peak >= KNOCK_G) return KNOCK;

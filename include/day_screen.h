@@ -1,4 +1,4 @@
-// Экраны режима «День»: часы и погода.
+// Screens of the Day mode: clock and weather.
 #pragma once
 #include <time.h>
 

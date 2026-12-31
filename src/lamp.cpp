@@ -1,15 +1,15 @@
-// Самый тяжёлый экран: оптимизируем скорость, а не размер.
+// The heaviest screen: optimise for speed, not size.
 #pragma GCC optimize("O2")
 #include "lamp.h"
 
 #include <Arduino.h>
 
 constexpr int BALLS = 6;
-constexpr int CELL = 4;  // поле считаем через 4 пикселя, между узлами интерполируем
+constexpr int CELL = 4;  // the field is computed every 4 pixels and interpolated in between
 constexpr int CELL_AREA_BITS = 4;  // CELL * CELL = 16
 constexpr int NODES = LCD_SIZE / CELL + 1;
 constexpr int LEVELS = 128;
-constexpr int EDGE = 64;  // значение поля на границе капли
+constexpr int EDGE = 64;  // field value at the edge of a blob
 
 struct Ball {
   float homeX, homeY, radius;
@@ -28,7 +28,7 @@ static void moveBalls(float speed, Vec3 up) {
     Ball &b = balls[i];
     float targetX = b.homeX + 45 * sinf(phase * (0.5f + 0.13f * i) + i * 2);
     float targetY = b.homeY + 55 * cosf(phase * (0.4f + 0.11f * i) + i);
-    // Жидкость течёт вниз, то есть против направления «вверх».
+    // The liquid flows down, that is, against the "up" direction.
     b.vx += (targetX - b.x) * 0.006f - up.x * 1.6f;
     b.vy += (targetY - b.y) * 0.006f + (up.y - 1) * 1.6f;
     b.vx *= 0.93f;
@@ -51,9 +51,9 @@ static void updatePalette(Canvas &canvas, const LampStyle &s) {
       float value;
       if (i < EDGE - 10) {
         value = dark;
-      } else if (i < EDGE + 6) {  // край капли
+      } else if (i < EDGE + 6) {  // blob edge
         value = dark + (color[c] - dark) * (i - EDGE + 10) / 16;
-      } else {  // к середине светлее
+      } else {  // lighter towards the middle
         value = color[c] + (255 - color[c]) * s.highlight * (i - EDGE - 6) / (LEVELS - EDGE - 6);
       }
       rgb[c] = value;
@@ -62,7 +62,7 @@ static void updatePalette(Canvas &canvas, const LampStyle &s) {
   }
 }
 
-// У ESP32-C3 нет блока дробных чисел, поэтому в этом цикле только целые.
+// The ESP32-C3 has no floating-point unit, so this loop uses integers only.
 static void computeRow(int y, int16_t *row) {
   int x[BALLS], dy2[BALLS], power[BALLS];
   for (int i = 0; i < BALLS; i++) {
@@ -85,7 +85,7 @@ void lampDraw(Canvas &canvas, const LampStyle &style, Vec3 up) {
   moveBalls(style.speed, up);
   updatePalette(canvas, style);
 
-  // Пишем прямо в память спрайта: один байт на пиксель, это номер цвета.
+  // Write straight to sprite memory: one byte per pixel, the colour index.
   uint8_t *out = (uint8_t *)canvas.getBuffer();
   int16_t rows[2][NODES];
   int16_t *top = rows[0], *bottom = rows[1];

@@ -1,4 +1,4 @@
-// Жесты по акселерометру. Чистая логика без железа, тесты в test/test_motion.
+// Accelerometer gestures. Pure logic without hardware, tests in test/test_motion.
 #pragma once
 #include <stdint.h>
 
@@ -7,10 +7,10 @@
 enum Gesture { GESTURE_NONE, KNOCK, LIFT, SHAKE };
 
 struct GestureDetector {
-  float deviation = 0;  // ускорение без силы тяжести в последнем измерении
-  float peak = 0;       // максимум deviation за текущее движение
+  float deviation = 0;  // acceleration without gravity in the last sample
+  float peak = 0;       // maximum deviation during the current movement
 
-  // Вызывать на каждое измерение, оси любые.
+  // Call for every sample, any axes will do.
   Gesture update(Vec3 accel, uint32_t now);
 
  private:
@@ -20,7 +20,7 @@ struct GestureDetector {
   float activity = 0;
 
   bool moving = false;
-  bool fromRest = false;  // движение началось из покоя
+  bool fromRest = false;  // the movement started from rest
   bool lifted = false;
   uint32_t moveStart = 0;
   uint32_t lastActiveMs = 0;

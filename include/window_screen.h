@@ -1,4 +1,4 @@
-// Окно на улицу: небо по времени суток и погоде.
+// Window to the street: the sky by time of day and weather.
 #pragma once
 #include "day_screen.h"
 

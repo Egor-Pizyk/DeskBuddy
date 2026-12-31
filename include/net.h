@@ -1,11 +1,11 @@
-// Wi-Fi, OTA, время, погода и приём статуса Claude Code. Без сети остальные режимы работают как обычно.
+// Wi-Fi, OTA, time, weather and Claude Code status. Without a network the other modes work as usual.
 #pragma once
 #include "claude_status.h"
 #include "weather.h"
 
-// onOta вызывается во время прошивки по воздуху, percent от 0 до 100.
+// onOta is called during an over-the-air update, percent is 0 to 100.
 void netBegin(void (*onOta)(int percent));
-void netLoop();  // вызывать в каждом loop()
+void netLoop();  // call in every loop()
 
 bool netConnected();
 bool timeIsValid();

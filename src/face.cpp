@@ -5,25 +5,25 @@
 #include "config.h"
 
 constexpr int CENTER = LCD_SIZE / 2;
-constexpr int EYE_DISTANCE = 47;  // от центра экрана до центра глаза
+constexpr int EYE_DISTANCE = 47;  // from the screen centre to the eye centre
 constexpr int EYE_Y = 98;
 constexpr int MOUTH_Y = 168;
-constexpr int LINE_RADIUS = 5;    // половина толщины линий
-constexpr float EASE = 0.35f;     // доля пути к цели за один кадр
+constexpr int LINE_RADIUS = 5;    // half of the line thickness
+constexpr float EASE = 0.35f;     // share of the way to the target per frame
 
 struct Shape {
   float eyeW, eyeH, eyeY;
-  float mouthW, mouthCurve;  // curve больше нуля: улыбка
-  float mouthOpen;           // радиус открытого рта, 0: рот линией
+  float mouthW, mouthCurve;  // curve above zero: a smile
+  float mouthOpen;           // radius of the open mouth, 0: the mouth is a line
 };
 
 static const Shape SHAPES[] = {
     {46, 66, 0, 30, 15, 0},    // CALM
-    {46, 40, 0, 40, 26, 0},    // HAPPY, глаза дугами
+    {46, 40, 0, 40, 26, 0},    // HAPPY, eyes as arcs
     {62, 80, -8, 10, 0, 17},   // SURPRISED
     {34, 84, -6, 20, -10, 0},  // SCARED
-    {46, 46, 0, 32, 0, 0},     // DIZZY, глаза спиралями
-    {50, 64, 4, 22, -9, 0},    // TIRED, веки полуопущены
+    {46, 46, 0, 32, 0, 0},     // DIZZY, eyes as spirals
+    {50, 64, 4, 22, -9, 0},    // TIRED, eyelids half closed
 };
 static const uint32_t DURATIONS[] = {0, HAPPY_MS, SURPRISED_MS, SCARED_MS, DIZZY_MS, 0};
 
@@ -51,7 +51,7 @@ void faceSet(Expression e, uint32_t now) {
   expressionStart = now;
 }
 
-// 1: глаз открыт, 0: закрыт.
+// 1: eye open, 0: closed.
 static float eyeOpenness(uint32_t now) {
   if ((expression != CALM && expression != TIRED) || !reached(now, blinkAt)) return 1;
   uint32_t t = now - blinkAt;
@@ -67,7 +67,7 @@ static void updateGaze(uint32_t now) {
     gazeTargetX = gazeTargetY = 0;
     gazeAt = now + GAZE_PAUSE_MIN_MS;
   } else if (reached(now, gazeAt)) {
-    bool center = random(3) == 0;  // каждый третий раз смотрит прямо
+    bool center = random(3) == 0;  // looks straight ahead every third time
     gazeTargetX = center ? 0 : random(-24, 25);
     gazeTargetY = center ? 0 : random(-12, 13);
     gazeAt = now + random(GAZE_PAUSE_MIN_MS, GAZE_PAUSE_MAX_MS);
@@ -76,12 +76,12 @@ static void updateGaze(uint32_t now) {
   ease(gazeY, gazeTargetY);
 }
 
-// Толстая линия-дуга. curve больше нуля: концы выше середины.
+// Thick arc line. curve above zero: the ends are higher than the middle.
 static void drawCurve(Canvas &canvas, float x, float y, float halfWidth, float curve, float wave,
                       float phase) {
   constexpr int STEPS = 48;
   for (int i = 0; i <= STEPS; i++) {
-    float t = 2.0f * i / STEPS - 1;  // от -1 до 1
+    float t = 2.0f * i / STEPS - 1;  // from -1 to 1
     float dy = curve * (0.5f - t * t) + wave * sinf(t * 7 + phase);
     canvas.fillCircle(lroundf(x + t * halfWidth), lroundf(y + dy), LINE_RADIUS, COLOR_FACE);
   }
@@ -107,7 +107,7 @@ static void drawEye(Canvas &canvas, float x, float y, float openness, uint32_t n
     int h = max(8L, lroundf(shape.eyeH * openness));
     canvas.fillRoundRect(lroundf(x - w / 2.0f), lroundf(y - h / 2.0f), w, h, min(w, h) / 2 - 1,
                          COLOR_FACE);
-    if (expression == TIRED) {  // верхнее веко закрывает больше половины глаза
+    if (expression == TIRED) {  // the upper eyelid covers more than half of the eye
       canvas.fillRect(lroundf(x - w / 2.0f), lroundf(y - h / 2.0f), w + 1, h * 11 / 20, COLOR_BG);
     }
   }
@@ -127,10 +127,10 @@ void faceDraw(Canvas &canvas, uint32_t now) {
   float openness = eyeOpenness(now);
 
   float x = CENTER + gazeX;
-  float y = gazeY + 2 * sinf(now * 0.002f);  // лёгкое «дыхание»
-  if (expression == SCARED) x += now / FRAME_MS % 2 ? 2 : -2;                  // дрожит
-  if (expression == HAPPY) y -= 6 * fabsf(sinf((now - expressionStart) * 0.008f));  // подпрыгивает
-  if (expression == DIZZY) x += 6 * sinf(now * 0.005f);                        // качается
+  float y = gazeY + 2 * sinf(now * 0.002f);  // slight "breathing"
+  if (expression == SCARED) x += now / FRAME_MS % 2 ? 2 : -2;                  // trembles
+  if (expression == HAPPY) y -= 6 * fabsf(sinf((now - expressionStart) * 0.008f));  // bounces
+  if (expression == DIZZY) x += 6 * sinf(now * 0.005f);                        // sways
 
   canvas.fillScreen(COLOR_BG);
   drawEye(canvas, x - EYE_DISTANCE, y + EYE_Y + shape.eyeY, openness, now);

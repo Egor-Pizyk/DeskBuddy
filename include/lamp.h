@@ -1,14 +1,14 @@
-// Лампа с жидкостью, которая течёт при наклоне куба.
+// Lamp with a liquid that flows when the cube is tilted.
 #pragma once
 #include "display.h"
 #include "vec3.h"
 
 struct LampStyle {
   uint8_t r, g, b;
-  float background;  // яркость фона, 0..1
-  float speed;       // 1: обычная скорость
-  float highlight;   // насколько белеет середина капли, 0..1
+  float background;  // background brightness, 0..1
+  float speed;       // 1: normal speed
+  float highlight;   // how white the middle of a blob gets, 0..1
 };
 
-// up: направление вверх в осях картинки, см. toImageAxes().
+// up: the upward direction in image axes, see toImageAxes().
 void lampDraw(Canvas &canvas, const LampStyle &style, Vec3 up);

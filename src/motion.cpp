@@ -9,7 +9,7 @@ static TaskHandle_t task;
 static QueueHandle_t gestureQueue;
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
 
-// Общие данные, доступ только под lock.
+// Shared data, access only under lock.
 static MotionState state = {false, {0, 0, 0}, {0, 0, 0}, POSE_NONE, 0, 0};
 static Calibration calibration;
 static bool calibrated = false;
@@ -30,7 +30,7 @@ static void motionTask(void *) {
   uint32_t lastCheck = 0;
 
   for (;;) {
-    // Ждём INT. Если его нет, всё равно читаем датчик по таймауту.
+    // Wait for INT. If there is none, still read the sensor on timeout.
     ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(20));
     if (stopRequested) {
       stopped = true;
@@ -40,7 +40,7 @@ static void motionTask(void *) {
     if (now - lastCheck >= MPU_CHECK_MS) {
       lastCheck = now;
       if (!mpuConfigured() && mpuSetup()) {
-        Serial.println("Датчик потерял настройки, настроен заново");
+        Serial.println("The sensor lost its settings and was set up again");
         portENTER_CRITICAL(&lock);
         state.repairs++;
         portEXIT_CRITICAL(&lock);
@@ -54,12 +54,12 @@ static void motionTask(void *) {
       portENTER_CRITICAL(&lock);
       state.sensorOk = false;
       portEXIT_CRITICAL(&lock);
-      // Паузы обязательны: у этой задачи высокий приоритет, без них loop() встанет.
+      // The pauses are required: this task has high priority, without them loop() would stall.
       delay(20);
       if (++errors >= MPU_MAX_ERRORS) {
         delay(MPU_RETRY_MS);
         mpuBeginBus();
-        Serial.printf("Датчик не отвечал, перезапуск: %s\n", mpuSetup() ? "ok" : "ошибка");
+        Serial.printf("The sensor did not respond, restart: %s\n", mpuSetup() ? "ok" : "error");
         errors = 0;
       }
       continue;
@@ -97,7 +97,7 @@ bool motionBegin() {
   mpuBeginBus();
   bool ok = mpuSetup();
   gestureQueue = xQueueCreate(8, sizeof(GestureEvent));
-  xTaskCreate(motionTask, "motion", 4096, nullptr, 3, &task);  // приоритет выше loop()
+  xTaskCreate(motionTask, "motion", 4096, nullptr, 3, &task);  // priority above loop()
   pinMode(PIN_MPU_INT, INPUT_PULLDOWN);
   attachInterrupt(digitalPinToInterrupt(PIN_MPU_INT), onMpuInt, RISING);
   return ok;

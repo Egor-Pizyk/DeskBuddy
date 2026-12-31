@@ -14,11 +14,11 @@
 #include "motion.h"
 #include "secrets.h"
 
-#ifndef STATUS_SECRET  // старый secrets.h без этой строки
+#ifndef STATUS_SECRET  // an old secrets.h without this line
 #define STATUS_SECRET ""
 #endif
 
-// Набор корневых сертификатов, встроенный в ядро.
+// Root certificate bundle built into the core.
 extern const uint8_t CA_BUNDLE[] asm("_binary_x509_crt_bundle_start");
 
 static void (*showOta)(int percent);
@@ -26,14 +26,14 @@ static bool servicesStarted = false;
 static uint32_t lastAttempt = 0;
 
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
-// Общие данные, доступ только под lock.
+// Shared data, access only under lock.
 static Weather weather = {};
 static uint32_t weatherMs = 0;
 static ClaudeStatus claude;
 
 static WebServer server(80);
 
-// "2026-12-30T07:58" -> минуты от полуночи
+// "2026-12-30T07:58" -> minutes since midnight
 static int minuteOfDay(const char *iso, int fallback) {
   int hour, minute;
   if (!iso || sscanf(iso, "%*[^T]T%d:%d", &hour, &minute) != 2) return fallback;
@@ -57,7 +57,7 @@ static bool fetchWeather(Weather &result) {
   if (!http.begin(client, url)) return false;
   int status = http.GET();
   if (status != HTTP_CODE_OK) {
-    Serial.printf("Погода: ошибка %d\n", status);
+    Serial.printf("Weather: error %d\n", status);
     http.end();
     return false;
   }
@@ -66,7 +66,7 @@ static bool fetchWeather(Weather &result) {
   http.end();
   JsonVariant now = doc["current"]["temperature_2m"];
   if (error || !now.is<float>()) {
-    Serial.println("Погода: непонятный ответ");
+    Serial.println("Weather: unexpected reply");
     return false;
   }
   result.valid = true;
@@ -79,7 +79,7 @@ static bool fetchWeather(Weather &result) {
   return true;
 }
 
-// Запросы идут здесь, чтобы не останавливать анимацию.
+// Requests run here so they do not stop the animation.
 static void netTask(void *) {
   uint32_t waitMs = 0, last = 0;
   for (;;) {
@@ -94,12 +94,12 @@ static void netTask(void *) {
     weather = fresh;
     weatherMs = last;
     portEXIT_CRITICAL(&lock);
-    Serial.printf("Погода: %.1f °C, код %d, свободно %u КБ\n", fresh.temperature, fresh.code,
+    Serial.printf("Weather: %.1f °C, code %d, free %u KB\n", fresh.temperature, fresh.code,
                   (unsigned)(ESP.getFreeHeap() / 1024));
   }
 }
 
-// POST /api/status, заголовок X-DeskBuddy-Key, тело {"session":"...","state":"working"}
+// POST /api/status, header X-DeskBuddy-Key, body {"session":"...","state":"working"}
 static void handleStatus() {
   if (server.header("X-DeskBuddy-Key") != STATUS_SECRET) {
     server.send(401);
@@ -118,7 +118,7 @@ static void handleStatus() {
   Serial.printf("Claude Code: %s\n", doc["state"].as<const char *>());
 }
 
-// GET /api/state с тем же ключом: диагностика, когда USB закрыт корпусом.
+// GET /api/state with the same key: diagnostics when USB is closed inside the case.
 static void handleState() {
   if (server.header("X-DeskBuddy-Key") != STATUS_SECRET) {
     server.send(401);
@@ -135,7 +135,7 @@ static void handleState() {
   server.send(200, "application/json", json);
 }
 
-// Отдельная задача, чтобы медленный клиент не останавливал анимацию.
+// A separate task so a slow client does not stop the animation.
 static void webTask(void *) {
   static const char *headers[] = {"X-DeskBuddy-Key"};
   server.collectHeaders(headers, 1);
@@ -150,22 +150,22 @@ static void webTask(void *) {
 
 static void startWeb() {
   if (strlen(STATUS_SECRET) == 0) {
-    Serial.println("Приём статуса выключен: STATUS_SECRET в secrets.h пустой");
+    Serial.println("Status endpoint is off: STATUS_SECRET in secrets.h is empty");
     return;
   }
   xTaskCreate(webTask, "web", 6144, nullptr, 1, nullptr);
-  Serial.printf("Статус принимаю: http://%s.local/api/status\n", HOSTNAME);
+  Serial.printf("Accepting status: http://%s.local/api/status\n", HOSTNAME);
 }
 
 static void startOta() {
   if (strlen(OTA_PASSWORD) == 0) {
-    Serial.println("OTA выключена: пароль в secrets.h пустой");
+    Serial.println("OTA is off: the password in secrets.h is empty");
     return;
   }
-  ArduinoOTA.setMdnsEnabled(false);  // имя уже объявлено в netLoop()
+  ArduinoOTA.setMdnsEnabled(false);  // the name is already announced in netLoop()
   ArduinoOTA.setPassword(OTA_PASSWORD);
   ArduinoOTA.onStart([]() {
-    Serial.println("OTA: началась прошивка");
+    Serial.println("OTA: update started");
     motionStop();
     showOta(0);
   });
@@ -176,22 +176,22 @@ static void startOta() {
     shown = percent;
   });
   ArduinoOTA.onError([](ota_error_t error) {
-    Serial.printf("OTA: ошибка %u\n", error);
-    if (error == OTA_AUTH_ERROR) return;  // чужой пароль не должен перезагружать робота
+    Serial.printf("OTA: error %u\n", error);
+    if (error == OTA_AUTH_ERROR) return;  // a wrong password must not restart the robot
     delay(100);
-    ESP.restart();  // опрос датчика уже остановлен, проще начать заново
+    ESP.restart();  // sensor polling is already stopped, a restart is simpler
   });
   ArduinoOTA.begin();
-  Serial.printf("OTA готова: %s.local\n", HOSTNAME);
+  Serial.printf("OTA ready: %s.local\n", HOSTNAME);
 }
 
 void netBegin(void (*onOta)(int percent)) {
   showOta = onOta;
   if (strlen(WIFI_SSID) == 0) {
-    Serial.println("Wi-Fi выключен: имя сети в secrets.h пустое");
+    Serial.println("Wi-Fi is off: the network name in secrets.h is empty");
     return;
   }
-  WiFi.persistent(false);  // не писать пароль ещё и в NVS
+  WiFi.persistent(false);  // do not also store the password in NVS
   WiFi.setHostname(HOSTNAME);
   WiFi.onEvent([](WiFiEvent_t) { WiFi.setTxPower((wifi_power_t)WIFI_TX_POWER_QUARTER_DBM); },
                ARDUINO_EVENT_WIFI_STA_START);
@@ -208,10 +208,10 @@ void netLoop() {
   if (connected != wasConnected) {
     wasConnected = connected;
     if (connected) {
-      Serial.printf("Wi-Fi: %s, сигнал %d дБм, мощность %.1f дБм\n",
+      Serial.printf("Wi-Fi: %s, signal %d dBm, power %.1f dBm\n",
                     WiFi.localIP().toString().c_str(), WiFi.RSSI(), WiFi.getTxPower() / 4.0f);
     } else {
-      Serial.println("Wi-Fi: связь потеряна");
+      Serial.println("Wi-Fi: connection lost");
     }
   }
   if (connected && !servicesStarted) {
@@ -223,7 +223,7 @@ void netLoop() {
   }
   if (!connected && millis() - lastAttempt >= WIFI_RETRY_MS) {
     lastAttempt = millis();
-    Serial.printf("Wi-Fi: подключаюсь, статус %d\n", WiFi.status());
+    Serial.printf("Wi-Fi: connecting, status %d\n", WiFi.status());
     WiFi.disconnect();
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   }
@@ -232,7 +232,7 @@ void netLoop() {
 
 bool netConnected() { return WiFi.status() == WL_CONNECTED; }
 
-bool timeIsValid() { return time(nullptr) > 1700000000; }  // до NTP часы идут от 1970 года
+bool timeIsValid() { return time(nullptr) > 1700000000; }  // before NTP the clock counts from 1970
 
 Weather netWeather() {
   portENTER_CRITICAL(&lock);
